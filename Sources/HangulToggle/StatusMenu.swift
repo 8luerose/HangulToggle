@@ -4,6 +4,7 @@ protocol StatusMenuDelegate: AnyObject {
     var isKorean: Bool { get }
     var isLoginItemEnabled: Bool { get }
     func toggleInput()
+    func showAllScreens()
     func toggleLoginItem()
 }
 
@@ -36,7 +37,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         image?.isTemplate = true
         statusItem.button?.image = image
         statusItem.button?.imagePosition = .imageLeading
-        statusItem.button?.toolTip = "HangulToggle: Shift + Space로 한영 전환"
+        statusItem.button?.toolTip = "HangulToggle: \(Shortcut.toggleInput.title)로 한영 전환"
     }
 
     private func makeMenu() -> NSMenu {
@@ -44,7 +45,9 @@ final class StatusMenu: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.addItem(currentItem)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "한영 전환 (Shift + Space)", action: #selector(toggleClicked), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "한영 전환 (\(Shortcut.toggleInput.title))", action: #selector(toggleClicked), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "모든 화면 보기 (\(Shortcut.showAllScreens.title))", action: #selector(showAllScreensClicked), keyEquivalent: ""))
+        menu.addItem(.separator())
         menu.addItem(loginItem)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "HangulToggle 종료", action: #selector(quitClicked), keyEquivalent: ""))
@@ -53,6 +56,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     }
 
     @objc private func toggleClicked() { delegate?.toggleInput() }
+    @objc private func showAllScreensClicked() { delegate?.showAllScreens() }
     @objc private func loginItemClicked() { delegate?.toggleLoginItem() }
     @objc private func quitClicked() { NSApp.terminate(nil) }
 }

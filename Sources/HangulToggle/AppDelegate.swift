@@ -4,16 +4,34 @@ import Cocoa
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let switcher = InputSourceSwitcher()
     private let loginItem = LoginItem()
-    private var hotKey: HotKey?
+    private var hotKeys: [HotKey] = []
     private var statusMenu: StatusMenu?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         observeInputSource()
         loginItem.enableOnFirstLaunch()
         statusMenu = StatusMenu(delegate: self)
-        hotKey = HotKey(keyCode: kVK_Space, modifiers: shiftKey) { [weak self] in self?.toggleInput() }
-        if hotKey == nil {
-            showAlert("Shift + Space를 쓸 수 없습니다.", "다른 앱이 이 단축키를 쓰고 있는지 확인해 주세요.")
+        registerHotKeys()
+    }
+
+    private func registerHotKeys() {
+        var failed: [Shortcut] = []
+        for shortcut in Shortcut.allCases {
+            if let hotKey = HotKey(shortcut, action: { [weak self] in self?.perform(shortcut) }) {
+                hotKeys.append(hotKey)
+            } else {
+                failed.append(shortcut)
+            }
+        }
+        guard !failed.isEmpty else { return }
+        showAlert("쓸 수 없는 단축키가 있습니다.",
+                  failed.map(\.title).joined(separator: "\n") + "\n\n다른 앱이 이 단축키를 쓰고 있는지 확인해 주세요.")
+    }
+
+    private func perform(_ shortcut: Shortcut) {
+        switch shortcut {
+        case .toggleInput: toggleInput()
+        case .showAllScreens: showAllScreens()
         }
     }
 
@@ -51,6 +69,8 @@ extension AppDelegate: StatusMenuDelegate {
         }
         statusMenu?.refresh()
     }
+
+    func showAllScreens() { MissionControl.open() }
 
     func toggleLoginItem() {
         do { try loginItem.setEnabled(!loginItem.isEnabled) }
