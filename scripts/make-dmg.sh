@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NAME="HangulToggle"
-GUIDE="앱이 안 열리면.html"
+SHORTCUT="시스템 설정 열기.inetloc"
+SETTINGS_URL="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Security"
 if [[ -e "/Volumes/$NAME" ]]; then
   echo "이미 열려 있는 $NAME 디스크를 추출한 뒤 다시 실행해 주세요." >&2
   exit 1
@@ -28,7 +29,17 @@ chmod 755 "$CONTENT"
 ditto "build/$NAME.app" "$CONTENT/$NAME.app"
 xattr -cr "$CONTENT/$NAME.app"
 cp Resources/dmg-background.tiff "$CONTENT/.background/background.tiff"
-cp Resources/first-open.html "$CONTENT/$GUIDE"
+
+# 두 번 누르면 '그래도 열기'가 있는 설정 화면을 바로 여는 바로가기를 만든다.
+plutil -create xml1 "$CONTENT/$SHORTCUT"
+plutil -insert URL -string "$SETTINGS_URL" "$CONTENT/$SHORTCUT"
+osascript -l JavaScript - "$PWD/Resources/settings-icon.png" "$CONTENT/$SHORTCUT" >/dev/null <<'JXA'
+ObjC.import("AppKit");
+function run([icon, file]) {
+  const image = $.NSImage.alloc.initWithContentsOfFile(icon);
+  if (!$.NSWorkspace.sharedWorkspace.setIconForFileOptions(image, file, 0)) throw new Error("아이콘을 넣지 못했습니다.");
+}
+JXA
 ln -s /Applications "$CONTENT/Applications"
 
 hdiutil create -quiet -volname "$NAME" -srcfolder "$CONTENT" -fs HFS+ -format UDRW -size 20m "$WORK/draft.dmg"
@@ -45,12 +56,13 @@ tell application "Finder"
     set bounds of container window to {120, 80, 1030, 756}
     set options to icon view options of container window
     set arrangement of options to not arranged
-    set icon size of options to 96
+    set icon size of options to 80
     set text size of options to 13
     set background picture of options to file ".background:background.tiff"
-    set position of item "$NAME.app" to {170, 115}
-    set position of item "Applications" to {430, 115}
-    set position of item "$GUIDE" to {740, 115}
+    set position of item "$NAME.app" to {280, 115}
+    set position of item "Applications" to {630, 115}
+    set position of item "$SHORTCUT" to {455, 396}
+    set extension hidden of item "$SHORTCUT" to true
     update without registering applications
     delay 1
     close
