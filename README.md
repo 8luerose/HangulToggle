@@ -15,26 +15,23 @@
 
 ## 설치
 
-앱은 **원격으로 접속할 Mac**에만 설치합니다. 윈도우 PC에는 설치할 것이 없습니다.
+앱은 **원격으로 접속할 Mac**에만 설치합니다. 윈도우 PC에는 설치할 것이 없습니다. macOS 13 이상에서 쓸 수 있습니다.
 
-**1. 준비**
+1. **[최신 버전 다운로드](https://github.com/8luerose/HangulToggle/releases/latest)** 페이지에서 `HangulToggle-버전.dmg` 파일을 받습니다.
+2. 받은 파일을 열고 `HangulToggle`을 `Applications` 폴더로 끌어다 놓습니다.
+3. 응용 프로그램 폴더에서 `HangulToggle`을 엽니다.
 
-- macOS 13 이상
-- Apple 명령어 도구. 없으면 터미널에서 아래 명령을 실행해 설치합니다.
+### 처음 열 때 경고가 나오면
 
-```bash
-xcode-select --install
-```
+이 앱은 Apple의 공증을 받지 않아 macOS가 처음 한 번 실행을 막습니다. 아래 순서로 허용하면 다음부터는 바로 열립니다.
 
-**2. 설치하고 실행**
+1. 경고 창을 닫습니다. `휴지통으로 이동`은 누르지 않습니다.
+2. `시스템 설정 → 개인정보 보호 및 보안`을 열고 아래로 내립니다.
+3. HangulToggle 안내 옆의 `그래도 열기`를 누르고 Mac 암호를 입력합니다.
 
-```bash
-git clone https://github.com/8luerose/HangulToggle.git
-cd HangulToggle
-./scripts/build-app.sh --install
-```
+`그래도 열기` 버튼은 앱을 열려고 한 뒤 약 1시간 동안만 나옵니다. 버튼이 없으면 앱을 한 번 더 열어 보세요. 자세한 내용은 [Apple 안내](https://support.apple.com/ko-kr/102445)에 있습니다.
 
-응용 프로그램 폴더에 `HangulToggle`이 생기고, 메뉴 막대에 키보드 아이콘이 나타납니다.
+앱이 켜지면 메뉴 막대에 키보드 아이콘이 나타납니다.
 
 ## 사용법
 
@@ -64,6 +61,17 @@ cd HangulToggle
 1. 메뉴에서 `로그인 시 실행`의 체크를 해제합니다.
 2. `HangulToggle 종료`를 누릅니다.
 3. 응용 프로그램 폴더에서 `HangulToggle`을 휴지통으로 옮깁니다.
+
+## 직접 빌드하기
+
+코드를 고치려는 개발자를 위한 방법입니다. Apple 명령어 도구(`xcode-select --install`)가 필요합니다.
+
+```bash
+git clone https://github.com/8luerose/HangulToggle.git
+cd HangulToggle
+./scripts/build-app.sh --install   # 빌드하고 이 Mac에 설치
+./scripts/make-dmg.sh              # 배포용 dmg 만들기
+```
 
 ## 확인한 환경
 
